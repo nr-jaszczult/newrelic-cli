@@ -21,7 +21,7 @@ example: |
   newrelic fleetcontrol fleet create --name "My Fleet" --managed-entity-type HOST --operating-system LINUX --organization-id "org-123-abc"
 
   # Create a config-only Kubernetes fleet for Pipeline Control Gateway (Agent Control runs without Flux)
-  newrelic fleetcontrol fleet create --name "PCG Config Only" --managed-entity-type KUBERNETESCLUSTER --agent-control-mode CONFIG_ONLY --products PIPELINE_CONTROL_GATEWAY
+  newrelic fleetcontrol fleet create --name "PCG Config Only" --managed-entity-type KUBERNETESCLUSTER --agent-control-mode CONFIG_AGENTS_ONLY --products PIPELINE_CONTROL_GATEWAY
 flags:
   - name: name
     type: string
@@ -43,9 +43,9 @@ flags:
     deprecated: use --products instead
   - name: agent-control-mode
     type: string
-    description: "how Agent Control manages agents in this fleet: FULL_MANAGEMENT (config, installs and upgrades) or CONFIG_ONLY (config only, for Agent Control without Flux). CONFIG_ONLY needs a KUBERNETESCLUSTER fleet. Defaults to FULL_MANAGEMENT. Can't be changed after the fleet is created"
+    description: "how Agent Control manages agents in this fleet: FULL_MANAGEMENT (config, installs and upgrades) or CONFIG_AGENTS_ONLY (config only, for Agent Control without Flux). CONFIG_AGENTS_ONLY needs a KUBERNETESCLUSTER fleet. Defaults to FULL_MANAGEMENT. Can't be changed after the fleet is created"
     validation:
-      allowed_values: ["FULL_MANAGEMENT", "CONFIG_ONLY"]
+      allowed_values: ["FULL_MANAGEMENT", "CONFIG_AGENTS_ONLY"]
       case_insensitive: true
   - name: products
     type: stringSlice

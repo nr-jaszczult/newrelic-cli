@@ -26,7 +26,7 @@ import (
 )
 
 const modeMismatchMessage = "Agent Control entity-1, entity-2 capabilities do not match the fleet's Agent Control mode. " +
-	"A CONFIG_ONLY fleet requires Agent Control with com.newrelic.k8s_config_only_agents"
+	"A CONFIG_AGENTS_ONLY fleet requires Agent Control with com.newrelic.k8s_config_only_agents"
 
 // graphQLErrorBody is the flat error shape the public NerdGraph gateway returns.
 func graphQLErrorBody(message, errorClass string) string {
@@ -108,14 +108,14 @@ func requestVariables(t *testing.T, body []byte) map[string]interface{} {
 func TestFleetCreate_SendsTraits(t *testing.T) {
 	requests := stubNerdGraph(t, `{"data":{"fleetControlCreateFleet":{"entity":{
 		"id":"fleet-1","name":"pcg","managedEntityType":"KUBERNETESCLUSTER",
-		"traits":{"agentControlMode":"CONFIG_ONLY","products":["PIPELINE_CONTROL_GATEWAY"]}}}}}`)
+		"traits":{"agentControlMode":"CONFIG_AGENTS_ONLY","products":["PIPELINE_CONTROL_GATEWAY"]}}}}}`)
 
 	cmd := newTestCommand(t, "fleet_management_create.yaml", handleFleetCreate)
 	out, err := runCommand(t, cmd,
 		"--name", "pcg",
 		"--managed-entity-type", "KUBERNETESCLUSTER",
 		"--organization-id", "org-1",
-		"--agent-control-mode", "config_only",
+		"--agent-control-mode", "config_agents_only",
 		"--products", "pipeline_control_gateway",
 	)
 	require.NoError(t, err)
@@ -123,14 +123,14 @@ func TestFleetCreate_SendsTraits(t *testing.T) {
 	require.Len(t, *requests, 1)
 	fleetEntity := requestVariables(t, (*requests)[0])["fleetEntity"].(map[string]interface{})
 	assert.Equal(t, map[string]interface{}{
-		"agentControlMode": "CONFIG_ONLY",
+		"agentControlMode": "CONFIG_AGENTS_ONLY",
 		"products":         []interface{}{"PIPELINE_CONTROL_GATEWAY"},
 	}, fleetEntity["traits"])
 
 	var printed FleetResponseWrapper
 	require.NoError(t, json.Unmarshal([]byte(out), &printed))
 	assert.Equal(t, "success", printed.Status)
-	assert.Equal(t, &FleetTraitsOutput{AgentControlMode: "CONFIG_ONLY", Products: []string{"PIPELINE_CONTROL_GATEWAY"}}, printed.Traits)
+	assert.Equal(t, &FleetTraitsOutput{AgentControlMode: "CONFIG_AGENTS_ONLY", Products: []string{"PIPELINE_CONTROL_GATEWAY"}}, printed.Traits)
 }
 
 func TestFleetCreate_RepeatedProductsFlag(t *testing.T) {
@@ -216,7 +216,7 @@ func TestFilterFleetEntityFromEntityManagement_NoTraits(t *testing.T) {
 }
 
 func TestDeploymentUpdate_ModeMismatchPrintsCodeAndExitsNonZero(t *testing.T) {
-	message := `Fleet "pcg" uses the CONFIG_ONLY Agent Control mode. This deployment has operations the mode does not support: NRInfra.`
+	message := `Fleet "pcg" uses the CONFIG_AGENTS_ONLY Agent Control mode. This deployment has operations the mode does not support: NRInfra.`
 	stubNerdGraph(t, graphQLErrorBody(message, "AGENT_CONTROL_MODE_MISMATCH"))
 
 	cmd := newTestCommand(t, "fleet_deployment_update.yaml", handleFleetUpdateDeployment)

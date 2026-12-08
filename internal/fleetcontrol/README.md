@@ -167,9 +167,9 @@ Create a fleet to group and manage entities of the same type.
 **Optional Flags:**
 - `--description` - Fleet description
 - `--agent-control-mode` - How Agent Control manages agents in the fleet
-  - Allowed values: `FULL_MANAGEMENT` (config, installs and upgrades), `CONFIG_ONLY` (config only, for Agent Control without Flux) (case-insensitive)
+  - Allowed values: `FULL_MANAGEMENT` (config, installs and upgrades), `CONFIG_AGENTS_ONLY` (config only, for Agent Control without Flux) (case-insensitive)
   - The API uses `FULL_MANAGEMENT` if you leave it out
-  - `CONFIG_ONLY` needs a `KUBERNETESCLUSTER` fleet. The API checks this
+  - `CONFIG_AGENTS_ONLY` needs a `KUBERNETESCLUSTER` fleet. The API checks this
 - `--products` - Products the fleet is used by or with, for example `PIPELINE_CONTROL_GATEWAY` (can specify multiple times). The API checks the values
 - `--product` - **Deprecated**, use `--products` instead
 - `--tags` - Tags in format `"key:value1,value2"` (can specify multiple times)
@@ -207,7 +207,7 @@ newrelic fleetcontrol fleet create \
 newrelic fleetcontrol fleet create \
   --name "PCG Config Only" \
   --managed-entity-type "KUBERNETESCLUSTER" \
-  --agent-control-mode "CONFIG_ONLY" \
+  --agent-control-mode "CONFIG_AGENTS_ONLY" \
   --products "PIPELINE_CONTROL_GATEWAY"
 ```
 
@@ -1226,7 +1226,7 @@ When the API returns an error class, the response also has a `code` field:
 ```json
 {
   "status": "failed",
-  "error": "failed to update fleet deployment: Fleet \"pcg\" uses the CONFIG_ONLY Agent Control mode. This deployment has operations the mode does not support: NRInfra. In this mode, you can deploy configurations for PipelineControlGatewayConfigMode.",
+  "error": "failed to update fleet deployment: Fleet \"pcg\" uses the CONFIG_AGENTS_ONLY Agent Control mode. This deployment has operations the mode does not support: NRInfra. In this mode, you can deploy configurations for PipelineControlGatewayConfigMode.",
   "code": "AGENT_CONTROL_MODE_MISMATCH"
 }
 ```
@@ -1360,7 +1360,7 @@ Used in configuration commands. The CLI doesn't check the value. The API decides
 - `NRDOT` - New Relic .NET agent
 - `FluentBit` - Fluent Bit log forwarder
 - `NRPrometheusAgent` - New Relic Prometheus agent
-- `PipelineControlGatewayConfigMode` - Pipeline Control Gateway, for `CONFIG_ONLY` fleets. Its configurations are always legacy (no configuration type)
+- `PipelineControlGatewayConfigMode` - Pipeline Control Gateway, for `CONFIG_AGENTS_ONLY` fleets. Its configurations are always legacy (no configuration type)
 
 ---
 
@@ -1370,9 +1370,9 @@ Used in `fleet create --agent-control-mode`. Values are case-insensitive. The mo
 
 **Allowed values:**
 - `FULL_MANAGEMENT` - Agent Control manages agent config, installs and upgrades (default)
-- `CONFIG_ONLY` - Agent Control manages agent config only. Use it when Agent Control runs without Flux. Needs a `KUBERNETESCLUSTER` fleet
+- `CONFIG_AGENTS_ONLY` - Agent Control manages agent config only. Use it when Agent Control runs without Flux. Needs a `KUBERNETESCLUSTER` fleet
 
-An Agent Control can only join a fleet with the same mode. In a `CONFIG_ONLY` fleet, deployments can only deploy configurations for the allowed agent types (today `PipelineControlGatewayConfigMode`). They can't install, remove or upgrade agents.
+An Agent Control can only join a fleet with the same mode. In a `CONFIG_AGENTS_ONLY` fleet, deployments can only deploy configurations for the allowed agent types (today `PipelineControlGatewayConfigMode`). They can't install, remove or upgrade agents.
 
 ---
 
@@ -1519,7 +1519,7 @@ The syntax using separate flags can be preferred in the case of single-agent dep
 | **"organization ID required"** | Provide `--organization-id` explicitly if auto-fetch fails |
 | **Empty response** | Check that entity exists using `search` or `get` commands |
 | **JSON parse errors** | Ensure JSON/YAML configuration content is valid. Test with `jq` or YAML linter |
-| **`"code": "AGENT_CONTROL_MODE_MISMATCH"`** | The request breaks the fleet's Agent Control mode. For `deployment create`, `deployment update` and `deployment deploy`, the deployment has operations the mode does not support (for example an agent install or upgrade in a `CONFIG_ONLY` fleet). These commands exit with a non-zero code. For `fleet members add`, the message names the entities whose Agent Control mode does not match the fleet. Add them to a fleet with the same mode |
+| **`"code": "AGENT_CONTROL_MODE_MISMATCH"`** | The request breaks the fleet's Agent Control mode. For `deployment create`, `deployment update` and `deployment deploy`, the deployment has operations the mode does not support (for example an agent install or upgrade in a `CONFIG_AGENTS_ONLY` fleet). These commands exit with a non-zero code. For `fleet members add`, the message names the entities whose Agent Control mode does not match the fleet. Add them to a fleet with the same mode |
 
 ### Flag Syntax Examples
 
